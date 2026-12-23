@@ -83,6 +83,11 @@ repository yet.
 6. **Comparison, winner and profiling** (`06`): all results are loaded side by side, DBSCAN is
    re-scored on all customers so the comparison is fair, K-Means++ is chosen, and the two segments
    are profiled on the **unclipped** data and named.
+7. **GUI** (`app.py`): a four-screen Streamlit app over the saved results: assign a new customer to
+   a segment, the segment profiles, the five-model comparison with the winner justified, and a
+   summary of the dataset and pipeline. It reads `scaler.pkl`, `best_model.pkl` and
+   `cluster_name_map.json`, and uses `cluster_profiles.csv` plus the four `results_*.json` files
+   when they are present.
 
 ---
 
@@ -160,9 +165,22 @@ other and can be run in any order.
 
 ### The Streamlit app
 
-`app.py` loads `scaler.pkl`, `best_model.pkl` and `cluster_name_map.json` from the same folder, takes
-Recency / Frequency / Monetary from the user, derives AvgOrderValue, scales the four values with the
-same `RobustScaler` and prints the predicted segment.
+`app.py` is a four-screen GUI:
+
+- **Assign a customer**: enter Recency, Frequency and Monetary, or start from one of the presets.
+  AvgOrderValue is derived (Monetary / Frequency), the four values are scaled with the same
+  `RobustScaler` the models were trained on, and the tuned K-Means++ model returns the segment next
+  to that segment's profile.
+- **Segment profiles**: the two segments side by side, with their size and their average recency,
+  frequency, monetary value and order value, computed on the unclipped RFM.
+- **Model comparison**: the five models ranked on Silhouette and Davies-Bouldin, with the reason
+  K-Means++ was chosen.
+- **How it works**: the dataset, the cleaning counts and the pipeline behind the numbers.
+
+It loads `scaler.pkl`, `best_model.pkl` and `cluster_name_map.json` from the folder it sits in.
+`cluster_profiles.csv` and the four `results_*.json` files are optional: the app uses them for the
+profile and comparison screens and falls back to the same numbers built into `app.py` when they are
+missing.
 
 ---
 
