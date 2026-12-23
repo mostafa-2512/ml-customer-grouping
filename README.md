@@ -56,7 +56,6 @@ file name, so nothing else needs changing.
 │   ├── 03_dbscan.ipynb
 │   ├── 04_hierarchical.ipynb
 │   ├── 05_gmm.ipynb
-│   ├── 06_comparison_and_profiling.ipynb
 │   └── 07_hdbscan_bonus.ipynb
 └── data/
     ├── rfm_unclipped.csv
@@ -76,7 +75,7 @@ file name, so nothing else needs changing.
 ```
 
 `data/` holds the saved outputs, committed so the reported numbers can be checked without re-running
-anything.
+anything. Notebook 06 (comparison and profiling) is not in the repository yet; it is added separately.
 
 ---
 
@@ -184,7 +183,7 @@ The notebooks are ordered and each one writes the files the next one reads:
 | `04_hierarchical.ipynb` | `rfm_scaled.csv` | `results_hierarchical.json`, `labels_hierarchical.csv` |
 | `05_gmm.ipynb` | `rfm_scaled.csv` | `results_gmm.json`, `labels_gmm.csv`, `model_gmm.pkl` |
 | `07_hdbscan_bonus.ipynb` | `rfm_scaled.csv`, `labels_dbscan.csv` | `results_hdbscan.json`, `labels_hdbscan.csv` |
-| `06_comparison_and_profiling.ipynb` | all five results JSONs, all four label files, `rfm_scaled.csv`, `rfm_unclipped.csv`, `model_kmeans.pkl` | `cluster_profiles.csv`, `cluster_name_map.json`, `final_customer_segments.csv`, `best_model.pkl` |
+| `06_comparison_and_profiling.ipynb` | all four results JSONs, all four label files, `rfm_scaled.csv`, `rfm_unclipped.csv`, `model_kmeans.pkl` | `cluster_profiles.csv`, `cluster_name_map.json`, `final_customer_segments.csv`, `best_model.pkl` |
 
 Notebook 06 needs notebooks 02–05 to have been run first; notebooks 02–05 are independent of each
 other and can be run in any order.
