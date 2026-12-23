@@ -101,6 +101,16 @@ MODELS_FALLBACK = [
         "Note": "Bonus variant, same scores as K-Means++",
         "Selected": False,
     },
+    {
+        "Model": "HDBSCAN",
+        "N_Clusters": 2,
+        "Silhouette_Score": 0.8315,
+        "Davies_Bouldin_Index": 0.1727,
+        "Best_Params": "min_cluster_size=10, min_samples=15, cluster_selection_method='eom'",
+        "Noise_Points": 70,
+        "Note": "Bonus DBSCAN upgrade: 70 noise (0.7821 on all)",
+        "Selected": False,
+    },
 ]
 
 # DBSCAN re-scored over all customers, noise included (notebook 06, section 2)
@@ -1085,7 +1095,8 @@ PIPELINE = [
     ("03 · DBSCAN", "k-distance plot to pick eps, GridSearchCV over eps and min_samples, noise handled explicitly."),
     ("04 · Hierarchical", "Dendrogram, AgglomerativeClustering tuned with GridSearchCV."),
     ("05 · GMM", "BIC and AIC curves, GaussianMixture tuned with GridSearchCV."),
-    ("06 · Comparison", "Score all five models, justify the winner, profile the segments, export the pickles."),
+    ("06 · Comparison", "Score all models, justify the winner, profile the segments, export the pickles."),
+    ("07 · HDBSCAN (bonus)", "Upgraded density-based variant of DBSCAN; cuts noise by 63.4% (70 vs 191) and scores 0.7821 overall."),
 ]
 
 
@@ -1093,7 +1104,7 @@ def method_page() -> None:
     hero(
         "How it works",
         "From raw transactions to a segment",
-        "The GUI is the last step of a six-notebook pipeline. Everything it shows was "
+        "The GUI is the last step of a seven-notebook pipeline. Everything it shows was "
         "produced by that pipeline; the app only loads the saved artifacts and applies them.",
     )
 
@@ -1110,7 +1121,7 @@ def method_page() -> None:
         'negative quantities and prices, and cancellation invoices. Those are removed, then '
         'Frequency, Monetary and AvgOrderValue are capped at the 99th percentile so a handful '
         'of extreme business accounts cannot dominate the distances, and the four features are '
-        'scaled with RobustScaler. All five models see the same scaled matrix.</p>',
+        'scaled with RobustScaler. All six models see the same scaled matrix.</p>',
         unsafe_allow_html=True,
     )
 
