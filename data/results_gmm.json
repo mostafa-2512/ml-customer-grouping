@@ -1,9 +1,0 @@
-[
-  {
-    "Model": "Gaussian Mixture (GMM)",
-    "Best_Params": "{'covariance_type': 'tied', 'n_components': 2}",
-    "N_Clusters": 2,
-    "Silhouette_Score": 0.7942,
-    "Davies_Bouldin_Index": 0.4961
-  }
-]

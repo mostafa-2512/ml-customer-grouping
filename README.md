@@ -10,11 +10,10 @@
 ## What this project does
 
 An online retailer's transaction log is turned into one row per customer (RFM + average order
-value), then grouped with five clustering families from the course: **K-Means** (plain,
-K-Means++ and Bisecting K-Means), **DBSCAN**, **hierarchical agglomerative**, **Gaussian Mixture
-Models** and **HDBSCAN**. Six models in total are tuned with `GridSearchCV`, compared on
-**Silhouette Score** and **Davies-Bouldin Index**, and the winner is used to profile and name the
-resulting customer segments. A small **Streamlit** app predicts the
+value), then grouped with four clustering algorithms from the course: **K-Means**, **DBSCAN**,
+**Agglomerative (hierarchical)** and **Gaussian Mixture Models**. The models are tuned with
+`GridSearchCV`, compared on **Silhouette Score** and **Davies-Bouldin Index**, and the winner is
+used to profile and name the resulting customer segments. A small **Streamlit** app predicts the
 segment of a new customer from their RFM values.
 
 **Result:** the customers split into two clear segments: 219 VIP / high-spend regulars and 4,119
@@ -46,36 +45,23 @@ file name, so nothing else needs changing.
 ```
 .
 ├── README.md
-├── app.py                            # four-screen Streamlit GUI
-├── scaler.pkl                        # fitted RobustScaler (used by app.py)
-├── best_model.pkl                    # final K-Means++ model (used by app.py)
-├── cluster_name_map.json             # cluster id -> segment name
 ├── notebooks/
-│   ├── 01_preprocessing_rfm.ipynb
-│   ├── 02_kmeans_models.ipynb
-│   ├── 03_dbscan.ipynb
-│   ├── 04_hierarchical.ipynb
-│   ├── 05_gmm.ipynb
-│   └── 07_hdbscan_bonus.ipynb
+│   └── 02_kmeans_models.ipynb        # K-Means (random vs ++), Bisecting K-Means, PCA
 └── data/
-    ├── rfm_unclipped.csv
-    ├── rfm_raw.csv
-    ├── rfm_scaled.csv
-    ├── labels_kmeans_family.csv
+    ├── rfm_unclipped.csv             # customer-level RFM before outlier capping
+    ├── rfm_raw.csv                   # identical copy, kept for compatibility
+    ├── rfm_scaled.csv                # capped + RobustScaler-scaled model input
+    ├── labels_kmeans_family.csv      # cluster label for each of the 4,338 customers
     ├── labels_dbscan.csv
     ├── labels_hierarchical.csv
     ├── labels_gmm.csv
-    ├── results_kmeans_family.json
-    ├── results_dbscan.json
-    ├── results_hierarchical.json
-    ├── results_gmm.json
-    ├── results_hdbscan.json
-    ├── cluster_profiles.csv
-    └── final_customer_segments.csv
+    ├── cluster_profiles.csv          # average RFM per segment
+    └── final_customer_segments.csv   # all 4,338 customers with their segment
 ```
 
 `data/` holds the saved outputs, committed so the reported numbers can be checked without re-running
-anything. Notebook 06 (comparison and profiling) is not in the repository yet; it is added separately.
+anything. The other notebooks (01, 03, 04, 05, 06), `app.py` and the saved models are not in this
+repository yet.
 
 ---
 
@@ -91,17 +77,14 @@ anything. Notebook 06 (comparison and profiling) is not in the repository yet; i
 3. **Outlier handling** (`01`): the unclipped RFM is kept as `rfm_unclipped.csv` for honest
    profiling; extreme upper wholesale values are capped at the **99th percentile** before scaling.
 4. **Scaling** (`01`): `RobustScaler` on the four features, saved as `scaler.pkl` and used
-   identically by every model.
+   identically by all four models.
 5. **Clustering** (`02`–`05`): each model is tuned with `GridSearchCV` and visualised in 2-D with
    PCA; each notebook saves its results JSON and its label file.
-6. **Density-based upgrade** (`07`): HDBSCAN, the upgraded form of DBSCAN, replaces the fixed `eps`
-   with a cluster hierarchy and is tuned the same way; it saves `results_hdbscan.json` and its label
-   file.
-7. **Comparison, winner and profiling** (`06`): all six models are loaded side by side, DBSCAN and
-   HDBSCAN are re-scored on all customers so the comparison is fair, K-Means++ is chosen, and the two
-   segments are profiled on the **unclipped** data and named.
-8. **GUI** (`app.py`): a four-screen Streamlit app over the saved results: assign a new customer to
-   a segment, the segment profiles, the model comparison with the winner justified, and a
+6. **Comparison, winner and profiling** (`06`): all results are loaded side by side, DBSCAN is
+   re-scored on all customers so the comparison is fair, K-Means++ is chosen, and the two segments
+   are profiled on the **unclipped** data and named.
+7. **GUI** (`app.py`): a four-screen Streamlit app over the saved results: assign a new customer to
+   a segment, the segment profiles, the five-model comparison with the winner justified, and a
    summary of the dataset and pipeline. It reads `scaler.pkl`, `best_model.pkl` and
    `cluster_name_map.json`, and uses `cluster_profiles.csv` plus the four `results_*.json` files
    when they are present.
@@ -116,26 +99,19 @@ lower Davies-Bouldin is better.
 | Model | Best parameters | Clusters | Silhouette | Davies-Bouldin | Notes |
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | **DBSCAN** | `eps=0.8, min_samples=10` | 2 | 0.8574\* | 0.1224\* | 191 customers labelled noise (-1) |
-| **HDBSCAN** (bonus variant) | `cluster_selection_method='eom', min_cluster_size=10, min_samples=15` | 2 | 0.8315\* | 0.1727\* | 70 customers labelled noise (-1) |
 | **Hierarchical (Agglomerative)** | `linkage='average', n_clusters=2` | 2 | 0.8194 | 0.3501 | No native `predict()` for new customers |
 | **Gaussian Mixture (GMM)** | `covariance_type='tied', n_components=2` | 2 | 0.7942 | 0.4961 | Soft (probabilistic) assignment |
 | **K-Means++ (selected)** | `init='k-means++', n_clusters=2, n_init=10` | 2 | 0.7438 | 0.6933 | Covers all customers, native `predict()` |
 | **Bisecting K-Means** (bonus variant) | `bisecting_strategy='biggest_inertia', n_clusters=2, n_init=5` | 2 | 0.7438 | 0.6933 | Splits the cluster with the largest inertia |
 
-\* The two density-based scores are computed on the customers they keep, not on all 4,338: DBSCAN
-on 4,147 (191 noise) and HDBSCAN on 4,268 (70 noise). Scored on **all** 4,338 customers, DBSCAN gets
-**Silhouette 0.7234** and **Davies-Bouldin 0.8119**, and HDBSCAN gets **0.7821** and **0.9325**.
+\* DBSCAN's scores are computed on the 4,147 non-noise customers only. Scored on **all** 4,338
+customers, including the noise, DBSCAN gets **Silhouette 0.7234** and **Davies-Bouldin 0.8119**, both below K-Means++.
 
-**Why K-Means++ was selected.** It is the deployment model, and the table above is the honest
-comparison rather than a ranking in its favour. It assigns all 4,338 customers with no noise class,
-and it exposes `predict()` so the app can place a new customer in a segment. The density-based
-models post the highest raw Silhouette scores, but only after setting 191 and 70 customers aside as
-noise, and on an all-customer basis DBSCAN's Silhouette (0.7234) falls below K-Means++ (0.7438).
-Hierarchical clustering and GMM score better than K-Means++ on both metrics; they were kept as
-comparisons rather than chosen for deployment, because hierarchical clustering has no `predict()` for
-new customers and GMM's output is a probability per component that still has to be reduced to one
-named segment. `n_clusters=2` was chosen by the elbow method and the silhouette curve in notebook 02
-and confirmed by the same result across the other families.
+**Why K-Means++ was selected.** DBSCAN's headline Silhouette only looks best because it is allowed
+to discard 191 customers as noise, and it cannot assign a segment to a new customer. K-Means++ keeps
+every customer, beats DBSCAN once the noise is counted, and exposes `predict()`, which is what the
+Streamlit app needs. `n_clusters=2` was chosen by the elbow method and the silhouette curve in
+notebook 02 and confirmed by the same result across the other three families.
 
 ### The two segments (K-Means++, profiled on unclipped RFM)
 
@@ -163,7 +139,7 @@ pip install -r requirements.txt
 #    put online_retail_II_2010_2011.csv in this folder
 
 # 3. run the notebooks in order, from this folder
-#    01 -> 02 -> 03 -> 04 -> 05 -> 07 -> 06   (07 is the bonus HDBSCAN notebook)
+#    01 -> 02 -> 03 -> 04 -> 05 -> 06
 jupyter lab
 
 # 4. optional: the Streamlit app
@@ -182,7 +158,6 @@ The notebooks are ordered and each one writes the files the next one reads:
 | `03_dbscan.ipynb` | `rfm_scaled.csv` | `results_dbscan.json`, `labels_dbscan.csv` |
 | `04_hierarchical.ipynb` | `rfm_scaled.csv` | `results_hierarchical.json`, `labels_hierarchical.csv` |
 | `05_gmm.ipynb` | `rfm_scaled.csv` | `results_gmm.json`, `labels_gmm.csv`, `model_gmm.pkl` |
-| `07_hdbscan_bonus.ipynb` | `rfm_scaled.csv`, `labels_dbscan.csv` | `results_hdbscan.json`, `labels_hdbscan.csv` |
 | `06_comparison_and_profiling.ipynb` | all four results JSONs, all four label files, `rfm_scaled.csv`, `rfm_unclipped.csv`, `model_kmeans.pkl` | `cluster_profiles.csv`, `cluster_name_map.json`, `final_customer_segments.csv`, `best_model.pkl` |
 
 Notebook 06 needs notebooks 02–05 to have been run first; notebooks 02–05 are independent of each
