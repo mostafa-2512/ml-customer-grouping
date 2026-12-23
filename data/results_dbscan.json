@@ -1,0 +1,10 @@
+[
+  {
+    "Model": "DBSCAN",
+    "Best_Params": "{'eps': 0.8, 'min_samples': 10}",
+    "N_Clusters": 2,
+    "Noise_Points": 191,
+    "Silhouette_Score": 0.8574,
+    "Davies_Bouldin_Index": 0.1224
+  }
+]

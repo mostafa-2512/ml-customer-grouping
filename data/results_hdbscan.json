@@ -1,0 +1,12 @@
+[
+  {
+    "Model": "HDBSCAN",
+    "Best_Params": "{'cluster_selection_method': 'eom', 'min_cluster_size': 10, 'min_samples': 15}",
+    "N_Clusters": 2,
+    "Noise_Points": 70,
+    "Silhouette_Score": 0.8315,
+    "Davies_Bouldin_Index": 0.1727,
+    "Silhouette_Score_All": 0.7821,
+    "Davies_Bouldin_Index_All": 0.9325
+  }
+]
