@@ -44,40 +44,24 @@ file name, so nothing else needs changing.
 
 ```
 .
-├── 01_preprocessing_rfm.ipynb        # cleaning, RFM features, outlier capping, scaling
-├── 02_kmeans_models.ipynb            # K-Means (random vs ++), Bisecting K-Means, PCA
-├── 03_dbscan.ipynb                   # k-distance plot, eps/min_samples, noise handling
-├── 04_hierarchical.ipynb             # dendrogram, Agglomerative Clustering
-├── 05_gmm.ipynb                      # BIC/AIC curves, Gaussian Mixture
-├── 06_comparison_and_profiling.ipynb # model comparison, winner, segment profiling & naming
-├── app.py                            # Streamlit GUI for predicting a new customer's segment
-├── requirements.txt
-│
-├── results_kmeans_family.json        # per-model results written by notebooks 02-05
-├── results_dbscan.json
-├── results_hierarchical.json
-├── results_gmm.json
-├── labels_kmeans_family.csv          # cluster label for each of the 4,338 customers
-├── labels_dbscan.csv
-├── labels_hierarchical.csv
-├── labels_gmm.csv
-├── cluster_profiles.csv              # average RFM per segment
-├── cluster_name_map.json             # cluster id -> segment name
-├── final_customer_segments.csv       # all 4,338 customers with their segment
-│
-├── rfm_unclipped.csv                 # customer-level RFM before outlier capping
-├── rfm_raw.csv                       # identical copy, kept for compatibility
-├── rfm_scaled.csv                    # capped + RobustScaler-scaled model input
-│
-├── scaler.pkl                        # fitted RobustScaler (used by app.py)
-├── best_model.pkl                    # final K-Means++ model (used by app.py)
-├── model_kmeans.pkl                  # K-Means++ model as saved by notebook 02
-└── model_gmm.pkl                     # GMM model as saved by notebook 05
+├── README.md
+├── notebooks/
+│   └── 02_kmeans_models.ipynb        # K-Means (random vs ++), Bisecting K-Means, PCA
+└── data/
+    ├── rfm_unclipped.csv             # customer-level RFM before outlier capping
+    ├── rfm_raw.csv                   # identical copy, kept for compatibility
+    ├── rfm_scaled.csv                # capped + RobustScaler-scaled model input
+    ├── labels_kmeans_family.csv      # cluster label for each of the 4,338 customers
+    ├── labels_dbscan.csv
+    ├── labels_hierarchical.csv
+    ├── labels_gmm.csv
+    ├── cluster_profiles.csv          # average RFM per segment
+    └── final_customer_segments.csv   # all 4,338 customers with their segment
 ```
 
-The CSV/JSON files are the saved outputs of the notebooks and are committed so the reported numbers
-can be checked without re-running anything. Running the notebooks from top to bottom regenerates
-every one of them.
+`data/` holds the saved outputs, committed so the reported numbers can be checked without re-running
+anything. The other notebooks (01, 03, 04, 05, 06), `app.py` and the saved models are not in this
+repository yet.
 
 ---
 
@@ -156,6 +140,9 @@ jupyter lab
 # 4. optional: the Streamlit app
 streamlit run app.py
 ```
+
+The notebook reads its input by bare filename, so copy `data/rfm_scaled.csv` into `notebooks/`
+before running it, or run it from a folder where both files sit together.
 
 The notebooks are ordered and each one writes the files the next one reads:
 
