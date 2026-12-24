@@ -45,8 +45,18 @@ file name, so nothing else needs changing.
 ```
 .
 ├── README.md
+├── app.py                            # four-screen Streamlit GUI
+├── scaler.pkl                        # fitted RobustScaler (used by app.py)
+├── best_model.pkl                    # final K-Means++ model (used by app.py)
+├── cluster_name_map.json             # cluster id -> segment name
+├── 05_gmm.ipynb                      # duplicate of notebooks/05_gmm.ipynb
 ├── notebooks/
-│   └── 02_kmeans_models.ipynb        # K-Means (random vs ++), Bisecting K-Means, PCA
+│   ├── 01_preprocessing_rfm.ipynb
+│   ├── 02_kmeans_models.ipynb
+│   ├── 03_dbscan.ipynb
+│   ├── 03_dbscan and hdbscan.ipynb
+│   ├── 05_gmm.ipynb
+│   └── 06_comparison_and_profiling.ipynb
 └── data/
     ├── rfm_unclipped.csv             # customer-level RFM before outlier capping
     ├── rfm_raw.csv                   # identical copy, kept for compatibility
@@ -60,8 +70,8 @@ file name, so nothing else needs changing.
 ```
 
 `data/` holds the saved outputs, committed so the reported numbers can be checked without re-running
-anything. The other notebooks (01, 03, 04, 05, 06), `app.py` and the saved models are not in this
-repository yet.
+anything. Notebook `04_hierarchical.ipynb` and the HDBSCAN bonus notebook are not included in this
+repository; their numbers in the comparison table come from the team's own run.
 
 ---
 
@@ -78,8 +88,9 @@ repository yet.
    profiling; extreme upper wholesale values are capped at the **99th percentile** before scaling.
 4. **Scaling** (`01`): `RobustScaler` on the four features, saved as `scaler.pkl` and used
    identically by all four models.
-5. **Clustering** (`02`–`05`): each model is tuned with `GridSearchCV` and visualised in 2-D with
-   PCA; each notebook saves its results JSON and its label file.
+5. **Clustering** (`02`, `03`, `04`, `05`): each model is tuned with `GridSearchCV` and visualised
+   in 2-D with PCA; each notebook saves its results JSON and its label file. The `04` hierarchical
+   notebook is not included in this repository.
 6. **Comparison, winner and profiling** (`06`): all results are loaded side by side, DBSCAN is
    re-scored on all customers so the comparison is fair, K-Means++ is chosen, and the two segments
    are profiled on the **unclipped** data and named.
@@ -139,7 +150,7 @@ pip install -r requirements.txt
 #    put online_retail_II_2010_2011.csv in this folder
 
 # 3. run the notebooks in order, from this folder
-#    01 -> 02 -> 03 -> 04 -> 05 -> 06
+#    01 -> 02 -> 03 -> 05 -> 06     (04_hierarchical is not in this repository)
 jupyter lab
 
 # 4. optional: the Streamlit app
@@ -156,7 +167,7 @@ The notebooks are ordered and each one writes the files the next one reads:
 | `01_preprocessing_rfm.ipynb` | `online_retail_II_2010_2011.csv` | `rfm_unclipped.csv`, `rfm_raw.csv`, `rfm_scaled.csv`, `scaler.pkl` |
 | `02_kmeans_models.ipynb` | `rfm_scaled.csv` | `results_kmeans_family.json`, `labels_kmeans_family.csv`, `model_kmeans.pkl` |
 | `03_dbscan.ipynb` | `rfm_scaled.csv` | `results_dbscan.json`, `labels_dbscan.csv` |
-| `04_hierarchical.ipynb` | `rfm_scaled.csv` | `results_hierarchical.json`, `labels_hierarchical.csv` |
+| `04_hierarchical.ipynb` (not included here) | `rfm_scaled.csv` | `results_hierarchical.json`, `labels_hierarchical.csv` |
 | `05_gmm.ipynb` | `rfm_scaled.csv` | `results_gmm.json`, `labels_gmm.csv`, `model_gmm.pkl` |
 | `06_comparison_and_profiling.ipynb` | all four results JSONs, all four label files, `rfm_scaled.csv`, `rfm_unclipped.csv`, `model_kmeans.pkl` | `cluster_profiles.csv`, `cluster_name_map.json`, `final_customer_segments.csv`, `best_model.pkl` |
 
